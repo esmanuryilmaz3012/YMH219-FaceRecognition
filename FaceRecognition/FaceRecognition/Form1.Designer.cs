@@ -28,12 +28,59 @@
         /// </summary>
         private void InitializeComponent()
         {
-            components = new System.ComponentModel.Container();
+            pictureBox1 = new PictureBox();
+            btnBaslat = new Button();
+            btnDurdur = new Button();
+            ((System.ComponentModel.ISupportInitialize)pictureBox1).BeginInit();
+            SuspendLayout();
+            // 
+            // pictureBox1
+            // 
+            pictureBox1.Dock = DockStyle.Fill;
+            pictureBox1.Location = new Point(0, 0);
+            pictureBox1.Name = "pictureBox1";
+            pictureBox1.Size = new Size(800, 450);
+            pictureBox1.TabIndex = 0;
+            pictureBox1.TabStop = false;
+            // 
+            // btnBaslat
+            // 
+            btnBaslat.Location = new Point(12, 12);
+            btnBaslat.Name = "btnBaslat";
+            btnBaslat.Size = new Size(75, 23);
+            btnBaslat.TabIndex = 1;
+            btnBaslat.Text = "Başlat";
+            btnBaslat.UseVisualStyleBackColor = true;
+            btnBaslat.Click += btnBasla_Click;
+            // 
+            // btnDurdur
+            // 
+            btnDurdur.Location = new Point(93, 12);
+            btnDurdur.Name = "btnDurdur";
+            btnDurdur.Size = new Size(75, 23);
+            btnDurdur.TabIndex = 2;
+            btnDurdur.Text = "Durdur";
+            btnDurdur.UseVisualStyleBackColor = true;
+            btnDurdur.Click += btnDurdur_Click;
+            // 
+            // Form1
+            // 
+            AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(800, 450);
+            Controls.Add(btnDurdur);
+            Controls.Add(btnBaslat);
+            Controls.Add(pictureBox1);
+            Name = "Form1";
             Text = "Form1";
+            ((System.ComponentModel.ISupportInitialize)pictureBox1).EndInit();
+            ResumeLayout(false);
         }
 
         #endregion
+
+        private PictureBox pictureBox1;
+        private Button btnBaslat;
+        private Button btnDurdur;
     }
 }
