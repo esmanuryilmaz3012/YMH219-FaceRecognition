@@ -118,6 +118,12 @@ namespace FaceRecognition
         {
             if (_yuzDedektoru == null) return;
 
+            if (_yuzDedektoru.Empty())
+            {
+                MessageBox.Show("Yüz modeli boş yüklendi. XML dosyasını kontrol edin.");
+                return;
+            }
+
             string kok = Path.Combine(AppContext.BaseDirectory, "TrainingData");
             if (!Directory.Exists(kok))
             {
@@ -125,21 +131,31 @@ namespace FaceRecognition
                 return;
             }
 
+            string[] uzantilar = { ".jpg", ".jpeg", ".png", ".bmp" };
             var ornekler = new List<Mat>();
             var etiketler = new List<int>();
+            int okunanDosya = 0;
+            int toplamYuz = 0;
 
             foreach (string klasor in Directory.GetDirectories(kok).OrderBy(k => k))
             {
                 int etiket = _etiketAdlari.Count;
                 _etiketAdlari.Add(Path.GetFileName(klasor));
 
-                foreach (string dosya in Directory.GetFiles(klasor, "*.jpg"))
+                foreach (string dosya in Directory.GetFiles(klasor))
                 {
+                    if (!uzantilar.Contains(Path.GetExtension(dosya).ToLowerInvariant()))
+                        continue;
+
                     using Mat resim = Cv2.ImRead(dosya, ImreadModes.Color);
                     if (resim.Empty()) continue;
 
-                    OpenCvSharp.Rect[] yuzler = _yuzDedektoru.DetectMultiScale(
-                        resim, 1.1, 5, HaarDetectionTypes.ScaleImage, new OpenCvSharp.Size(60, 60));
+                    okunanDosya++;
+                    OpenCvSharp.Rect[] yuzler = EgitimYuzleriniBul(resim);
+                    toplamYuz += yuzler.Length;
+
+                    System.Diagnostics.Debug.WriteLine(
+                        $"{Path.GetFileName(dosya)}: {resim.Width}x{resim.Height}, {yuzler.Length} yüz");
 
                     foreach (OpenCvSharp.Rect yuz in yuzler)
                     {
@@ -151,7 +167,9 @@ namespace FaceRecognition
 
             if (ornekler.Count == 0)
             {
-                MessageBox.Show("Eğitim için yüz içeren fotoğraf bulunamadı.");
+                MessageBox.Show(
+                    $"Okunan fotoğraf: {okunanDosya}\nBulunan yüz: {toplamYuz}\n\n" +
+                    "Eğitim için yüz içeren fotoğraf bulunamadı.");
                 return;
             }
 
@@ -195,6 +213,28 @@ namespace FaceRecognition
                 Cv2.PutText(goruntu, yazi, new OpenCvSharp.Point(yuz.X, yuz.Y - 8),
                     HersheyFonts.HersheySimplex, 0.7, Scalar.Lime, 2);
             }
+        }
+        private OpenCvSharp.Rect[] EgitimYuzleriniBul(Mat resim)
+        {
+            if (_yuzDedektoru == null) return Array.Empty<OpenCvSharp.Rect>();
+
+            // Büyük fotoğrafları küçült, algılamayı hızlandırır ve Haar için daha iyi çalışır
+            double olcek = Math.Min(1.0, 800.0 / resim.Width);
+
+            using Mat kucuk = new Mat();
+            Cv2.Resize(resim, kucuk, new OpenCvSharp.Size(), olcek, olcek);
+
+            using Mat gri = new Mat();
+            Cv2.CvtColor(kucuk, gri, ColorConversionCodes.BGR2GRAY);
+            Cv2.EqualizeHist(gri, gri);
+
+            OpenCvSharp.Rect[] bulunan = _yuzDedektoru.DetectMultiScale(
+                gri, 1.1, 5, HaarDetectionTypes.ScaleImage, new OpenCvSharp.Size(30, 30));
+
+            // Koordinatları orijinal boyuta geri çevir
+            return bulunan.Select(r => new OpenCvSharp.Rect(
+                (int)(r.X / olcek), (int)(r.Y / olcek),
+                (int)(r.Width / olcek), (int)(r.Height / olcek))).ToArray();
         }
     }
 }
