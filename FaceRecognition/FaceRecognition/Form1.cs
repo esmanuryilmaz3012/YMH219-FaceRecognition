@@ -48,6 +48,8 @@ namespace FaceRecognition
         private void btnDurdur_Click(object sender, EventArgs e)
         {
             _zamanlayici.Stop();
+            _kamera?.Dispose();
+            _kamera = null;
         }
 
         private void Zamanlayici_Tick(object? sender, EventArgs e)
