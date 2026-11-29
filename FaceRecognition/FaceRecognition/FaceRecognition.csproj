@@ -34,5 +34,8 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
   </ItemGroup>
-
+	<ItemGroup>
+		<None Include="TrainingData\**\*.jpg" CopyToOutputDirectory="PreserveNewest" />
+	</ItemGroup>
+	
 </Project>
