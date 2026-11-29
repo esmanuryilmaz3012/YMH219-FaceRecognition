@@ -8,11 +8,22 @@ namespace FaceRecognition
         private VideoCapture? _kamera;
         private readonly Mat _kare = new Mat();
         private readonly System.Windows.Forms.Timer _zamanlayici;
+        private CascadeClassifier? _yuzDedektoru;
 
         public Form1()
         {
             InitializeComponent();
 
+            string modelYolu = Path.Combine(AppContext.BaseDirectory, "haarcascade_frontalface_default.xml");
+
+            if (!File.Exists(modelYolu))
+            {
+                MessageBox.Show("Yüz modeli dosyası bulunamadı: " + modelYolu);
+            }
+            else
+            {
+                _yuzDedektoru = new CascadeClassifier(modelYolu);
+            }
             _zamanlayici = new System.Windows.Forms.Timer();
             _zamanlayici.Interval = 30;
             _zamanlayici.Tick += Zamanlayici_Tick;
@@ -48,6 +59,15 @@ namespace FaceRecognition
             if (_kare.Empty())
                 return;
 
+            if (_yuzDedektoru != null)
+            {
+                Rect[] yuzler = _yuzDedektoru.DetectMultiScale(_kare, 1.1, 5, HaarDetectionTypes.ScaleImage, new OpenCvSharp.Size(60, 60));
+
+                foreach (Rect yuz in yuzler)
+                {
+                    _kare.Rectangle(yuz, Scalar.Lime, 2);
+                }
+            }
             var eskiResim = pictureBox1.Image;
             pictureBox1.Image = BitmapConverter.ToBitmap(_kare);
             eskiResim?.Dispose();
