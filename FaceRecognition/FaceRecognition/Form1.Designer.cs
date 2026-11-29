@@ -31,6 +31,7 @@
             pictureBox1 = new PictureBox();
             btnBaslat = new Button();
             btnDurdur = new Button();
+            btnResimSec = new Button();
             ((System.ComponentModel.ISupportInitialize)pictureBox1).BeginInit();
             SuspendLayout();
             // 
@@ -64,11 +65,22 @@
             btnDurdur.UseVisualStyleBackColor = true;
             btnDurdur.Click += btnDurdur_Click;
             // 
+            // btnResimSec
+            // 
+            btnResimSec.Location = new Point(174, 12);
+            btnResimSec.Name = "btnResimSec";
+            btnResimSec.Size = new Size(90, 23);
+            btnResimSec.TabIndex = 3;
+            btnResimSec.Text = "Görüntü Seç";
+            btnResimSec.UseVisualStyleBackColor = true;
+            btnResimSec.Click += btnResimSec_Click;
+            // 
             // Form1
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(800, 450);
+            Controls.Add(btnResimSec);
             Controls.Add(btnDurdur);
             Controls.Add(btnBaslat);
             Controls.Add(pictureBox1);
@@ -83,5 +95,6 @@
         private PictureBox pictureBox1;
         private Button btnBaslat;
         private Button btnDurdur;
+        private Button btnResimSec;
     }
 }

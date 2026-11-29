@@ -88,5 +88,40 @@ namespace FaceRecognition
             _kare.Dispose();
             base.OnFormClosed(e);
         }
+
+        private void btnResimSec_Click(object sender, EventArgs e)
+        {
+            using var dialog = new OpenFileDialog
+            {
+                Filter = "Resim Dosyaları|*.jpg;*.jpeg;*.png;*.bmp"
+            };
+
+            if (dialog.ShowDialog() != DialogResult.OK)
+                return;
+
+            _zamanlayici.Stop();
+            _kamera?.Dispose();
+            _kamera = null;
+
+            using Mat resim = Cv2.ImRead(dialog.FileName);
+            if (resim.Empty())
+            {
+                MessageBox.Show("Görüntü okunamadı.");
+                return;
+            }
+
+            if (_yuzDedektoru != null)
+            {
+                OpenCvSharp.Rect[] yuzler = _yuzDedektoru.DetectMultiScale(
+                    resim, 1.1, 5, HaarDetectionTypes.ScaleImage, new OpenCvSharp.Size(60, 60));
+
+                foreach (OpenCvSharp.Rect yuz in yuzler)
+                    resim.Rectangle(yuz, Scalar.Lime, 2);
+            }
+
+            var eskiResim = pictureBox1.Image;
+            pictureBox1.Image = BitmapConverter.ToBitmap(resim);
+            eskiResim?.Dispose();
+        }
     }
 }
