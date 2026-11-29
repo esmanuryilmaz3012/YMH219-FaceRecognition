@@ -50,6 +50,12 @@ namespace FaceRecognition
             _zamanlayici.Stop();
             _kamera?.Dispose();
             _kamera = null;
+
+            var eskiResim = pictureBox1.Image;
+            pictureBox1.Image = null;
+            eskiResim?.Dispose();
+
+            pictureBox1.BackColor = Color.Black;
         }
 
         private void Zamanlayici_Tick(object? sender, EventArgs e)
